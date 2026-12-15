@@ -279,8 +279,24 @@ def jepa_training_step(batch: dict, encoder_params: dict, target_params: dict, p
 
     return (updated_encoder_params, updated_target_params, updated_predictor_params, loss_value.item(), collapse_value)
 
-# Step 24 - train_jepa (not yet solved)
-# TODO: implement
+# Step 24 - train_jepa
+def train_jepa(dataset: dict, encoder_params: dict, target_params: dict, predictor_params: dict, num_steps: int = 50, batch_size: int = 32, lr: float = 1e-3, tau: float = 0.99, seed: int = 0) -> tuple[dict, dict, dict, list]:
+    # TODO: Train JEPA for num_steps with collapse monitoring, return params + history
+    torch.manual_seed(seed)
+
+    N = dataset['observations'].shape[0]
+    batch = {}
+    history = []
+
+    for i in range(num_steps):
+        batch_idx = torch.randint(0, N, (batch_size,))
+        for k in dataset.keys():
+            batch[k] = dataset[k][batch_idx]
+    
+        encoder_params, target_params, predictor_params, loss_value, collapse_value = jepa_training_step(batch, encoder_params, target_params, predictor_params, lr, tau)
+        history.append({"loss":loss_value,"collapse":collapse_value})
+    
+    return (encoder_params, target_params, predictor_params, history)
 
 # Step 25 - rollout_latent_dynamics (not yet solved)
 # TODO: implement
