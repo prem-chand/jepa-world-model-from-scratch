@@ -214,8 +214,13 @@ def variance_loss(embeddings: torch.Tensor, gamma: float = 1.0, eps: float = 1e-
     loss = torch.mean(torch.relu(gamma-std))
     return loss
 
-# Step 19 - covariance_loss (not yet solved)
-# TODO: implement
+# Step 19 - covariance_loss
+def covariance_loss(embeddings: torch.Tensor) -> torch.Tensor:
+    # TODO: Implement `covariance_loss` to compute the VICReg covariance regularization from embeddings.
+    z = embeddings - embeddings.mean(dim=0, keepdim=True)
+    C = z.T @ z / (embeddings.shape[0]-1) # shape D x D
+    loss = (C.pow(2).sum() - C.diagonal().pow(2).sum()) / embeddings.shape[1]
+    return loss
 
 # Step 20 - vicreg_regularizer (not yet solved)
 # TODO: implement
