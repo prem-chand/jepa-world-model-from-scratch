@@ -206,8 +206,13 @@ def prediction_loss(predicted: torch.Tensor, target: torch.Tensor) -> torch.Tens
     loss = (predicted-target)**2
     return loss.mean()
 
-# Step 18 - variance_loss (not yet solved)
-# TODO: implement
+# Step 18 - variance_loss
+def variance_loss(embeddings: torch.Tensor, gamma: float = 1.0, eps: float = 1e-4) -> torch.Tensor:
+    # TODO: Compute VICReg variance hinge loss encouraging each dim std >= gamma.
+    var = embeddings.var(dim=0) # shape (D,)
+    std = torch.sqrt(var + eps) # shape (D,)
+    loss = torch.mean(torch.relu(gamma-std))
+    return loss
 
 # Step 19 - covariance_loss (not yet solved)
 # TODO: implement
