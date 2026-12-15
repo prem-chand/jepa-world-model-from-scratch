@@ -234,8 +234,10 @@ def jepa_loss(predicted: torch.Tensor, target: torch.Tensor, online_embeddings: 
     loss = pred_weight*prediction_loss(predicted,target) + vicreg_regularizer(online_embeddings,var_weight,cov_weight)
     return loss
 
-# Step 22 - collapse_metric (not yet solved)
-# TODO: implement
+# Step 22 - collapse_metric
+def collapse_metric(embeddings: torch.Tensor) -> torch.Tensor:
+    # TODO: Measure collapse as the mean of per-dimension batch stds
+    return embeddings.std(dim=0).mean()
 
 # Step 23 - jepa_training_step (not yet solved)
 # TODO: implement
