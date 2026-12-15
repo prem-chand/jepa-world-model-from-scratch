@@ -239,8 +239,45 @@ def collapse_metric(embeddings: torch.Tensor) -> torch.Tensor:
     # TODO: Measure collapse as the mean of per-dimension batch stds
     return embeddings.std(dim=0).mean()
 
-# Step 23 - jepa_training_step (not yet solved)
-# TODO: implement
+# Step 23 - jepa_training_step
+def jepa_training_step(batch: dict, encoder_params: dict, target_params: dict, predictor_params: dict, lr: float = 1e-3, tau: float = 0.99) -> tuple[dict, dict, dict, float, float]:
+    # TODO: Perform one full JEPA gradient update on a batch of transitions
+    
+    obs = batch['observations']
+    actions = batch['actions']
+    next_obs = batch['next_observations']
+
+    online = encode_batch(obs, encoder_params)
+    with torch.no_grad():
+        target = encode_batch(next_obs, target_params)
+
+    predicted = predict_next_embedding(online, actions, predictor_params)
+    
+    loss_value = jepa_loss(predicted, target, online)
+    collapse_value = collapse_metric(online.detach()).item()
+
+    for p in encoder_params.keys():
+        if encoder_params[p].grad is not None:
+            encoder_params[p].grad = None
+    
+    for p in predictor_params.keys():
+        if predictor_params[p].grad is not None:
+            predictor_params[p].grad = None
+
+    loss_value.backward()
+
+    updated_encoder_params = encoder_params.copy()
+    updated_predictor_params = predictor_params.copy()
+    for p in encoder_params.keys():
+        updated_encoder_params[p] = (encoder_params[p] - lr*encoder_params[p].grad).detach().requires_grad_(True) if encoder_params[p].grad is not None else encoder_params[p].detach().requires_grad_(True)
+
+    for p in predictor_params.keys():
+        updated_predictor_params[p] = (predictor_params[p] - lr*predictor_params[p].grad).detach().requires_grad_(True) if predictor_params[p].grad is not None else predictor_params[p].detach().requires_grad_(True)
+
+    with torch.no_grad():
+        updated_target_params = ema_update(target_params, updated_encoder_params, tau)
+
+    return (updated_encoder_params, updated_target_params, updated_predictor_params, loss_value.item(), collapse_value)
 
 # Step 24 - train_jepa (not yet solved)
 # TODO: implement
