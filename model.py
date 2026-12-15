@@ -298,8 +298,32 @@ def train_jepa(dataset: dict, encoder_params: dict, target_params: dict, predict
     
     return (encoder_params, target_params, predictor_params, history)
 
-# Step 25 - rollout_latent_dynamics (not yet solved)
-# TODO: implement
+# Step 25 - rollout_latent_dynamics
+def rollout_latent_dynamics(initial_embedding: torch.Tensor, actions: torch.Tensor, predictor_params: dict) -> torch.Tensor:
+    # TODO: Roll out multi-step latent dynamics via the action-conditioned predictor...
+    unbatched = initial_embedding.dim() == 1
+    if unbatched: # unbatched
+        initial_embedding = initial_embedding.unsqueeze(0)
+        
+        
+    B = initial_embedding.shape[0]
+    if actions.dim()==1:
+        actions = actions.unsqueeze(0).expand(B,-1)
+
+    
+    
+    latents_list = [initial_embedding]
+    current = initial_embedding
+    for t in range(actions.shape[1]):
+        res = predict_next_embedding(current, actions[:,t], predictor_params)
+        current = res
+        latents_list.append(current)
+    
+    traj = torch.stack(latents_list, dim=0)
+    if unbatched:
+        traj = traj.squeeze(1)
+
+    return traj
 
 # Step 26 - multi_step_prediction_error (not yet solved)
 # TODO: implement
