@@ -325,8 +325,32 @@ def rollout_latent_dynamics(initial_embedding: torch.Tensor, actions: torch.Tens
 
     return traj
 
-# Step 26 - multi_step_prediction_error (not yet solved)
-# TODO: implement
+# Step 26 - multi_step_prediction_error
+def multi_step_prediction_error(dataset: dict, encoder_params: dict, target_params: dict, predictor_params: dict, horizon: int = 5, num_samples: int = 32) -> float:
+    # TODO: Evaluate multi-step latent prediction accuracy via mean MSE over samples
+    
+    # read obs, action, next_obs from dataset
+    # raise ValueError(f"Keys: {list(ds.keys())}")
+    obs = dataset['observations'] 
+    actions = dataset['actions']
+    next_obs = dataset['next_observations']
+
+    # pick num_samples traj with leaving room for horizn steps
+    N = obs.shape[0]
+    valid_idx = range(min(num_samples,N-horizon))
+
+    total_mse = 0.0
+    with torch.no_grad():
+        for j in valid_idx:
+            init_obs = obs[j:j+1]
+            init_actions = actions[j:j+horizon]
+            init_next_obs = next_obs[j:j+horizon]
+            initial_embedding = encode_batch(init_obs, encoder_params)
+            rollout = rollout_latent_dynamics(initial_embedding, init_actions, predictor_params)
+            true_embedding = encode_batch(init_next_obs, target_params)
+            total_mse += ((rollout[1:]-true_embedding)**2).mean().item()
+
+    return total_mse/len(valid_idx)
 
 # Step 27 - init_linear_probe (not yet solved)
 # TODO: implement
