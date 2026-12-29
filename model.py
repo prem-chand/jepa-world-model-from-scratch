@@ -374,7 +374,7 @@ def train_linear_probe(embeddings: torch.Tensor, states: torch.Tensor, probe_par
     b = probe_params['b'].detach().clone().requires_grad_(True)
 
     for n in range(num_steps):
-        pred = embeddings @ w + b
+        pred = embeddings @ w.T + b
         loss = torch.mean((pred-states) ** 2)
         loss.backward()
 
@@ -395,15 +395,18 @@ def probe_state_recovery(dataset: dict, encoder_params: dict, probe_params: dict
     obs = dataset['observations']
     states = dataset['states']
 
-    embeddings = encode_batch(obs, encoder_params)
+    embeddings = encode_batch(obs, encoder_params).detach()
     D = embeddings.shape[1]
 
     if probe_params is None:
         probe_params = init_linear_probe(D, states.shape[-1], 0)
 
+    # raise ValueError(f"w: {probe_params['w'].shape}") # [2,32]
+    # raise ValueError(f"embeddings: {embeddings.shape}") # [16,32]
+
     trained_probe = train_linear_probe(embeddings, states, probe_params, num_probe_steps)
 
-    pred = embeddings@trained_probe['w'] + trained_probe['b']
+    pred = embeddings@trained_probe['w'].T + trained_probe['b']
     mse = torch.mean((pred-states)**2).item()
     mae = torch.mean(torch.abs(pred-states)).item()
 
