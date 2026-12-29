@@ -388,8 +388,32 @@ def train_linear_probe(embeddings: torch.Tensor, states: torch.Tensor, probe_par
     
     return params
 
-# Step 29 - probe_state_recovery (not yet solved)
-# TODO: implement
+# Step 29 - probe_state_recovery
+def probe_state_recovery(dataset: dict, encoder_params: dict, probe_params: dict | None = None, num_probe_steps: int = 100) -> dict:
+    # TODO: Encode observations, train linear probe, report state recovery metrics
+    
+    obs = dataset['observations']
+    states = dataset['states']
+
+    embeddings = encode_batch(obs, encoder_params)
+    D = embeddings.shape[1]
+
+    if probe_params is None:
+        probe_params = init_linear_probe(D, states.shape[-1], 0)
+
+    trained_probe = train_linear_probe(embeddings, states, probe_params, num_probe_steps)
+
+    pred = embeddings@trained_probe['w'] + trained_probe['b']
+    mse = torch.mean((pred-states)**2).item()
+    mae = torch.mean(torch.abs(pred-states)).item()
+
+    d = {
+        "mse":mse,
+        "mean_abs_error":mae,
+        "probe_params":trained_probe
+    }
+
+    return d
 
 # Step 30 - encode_goal (not yet solved)
 # TODO: implement
