@@ -367,8 +367,26 @@ def init_linear_probe(latent_dim: int = 32, state_dim: int = 2, seed: int = 0) -
 
     return probe
 
-# Step 28 - train_linear_probe (not yet solved)
-# TODO: implement
+# Step 28 - train_linear_probe
+def train_linear_probe(embeddings: torch.Tensor, states: torch.Tensor, probe_params: dict, num_steps: int = 100, lr: float = 1e-2) -> dict:
+    # TODO: Train the linear probe via MSE regression from frozen embeddings to true agent states.
+    w = probe_params['w'].detach().clone().requires_grad_(True)
+    b = probe_params['b'].detach().clone().requires_grad_(True)
+
+    for n in range(num_steps):
+        pred = embeddings @ w + b
+        loss = torch.mean((pred-states) ** 2)
+        loss.backward()
+
+        with torch.no_grad():
+            w -= lr*w.grad
+            b -= lr*b.grad
+        w.grad = None
+        b.grad = None
+
+    params = {"w":w.detach().clone(), "b":b.detach().clone()}
+    
+    return params
 
 # Step 29 - probe_state_recovery (not yet solved)
 # TODO: implement
