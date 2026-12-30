@@ -453,8 +453,18 @@ def select_best_plan(action_sequences, costs):
     idx = torch.argmin(costs).item()
     return action_sequences[idx]
 
-# Step 35 - mpc_step (not yet solved)
-# TODO: implement
+# Step 35 - mpc_step
+def mpc_step(start_embedding, goal_embedding, predictor_params, n_sequences, horizon, n_actions):
+    # TODO: Perform one random-shooting MPC step; return first action of best plan
+    
+    seq = sample_action_sequences(n_sequences, horizon, n_actions)
+    scores = score_action_sequences(start_embedding, seq, goal_embedding, predictor_params)
+
+    plan = select_best_plan(seq, scores)
+    action = plan[0].item()
+    # raise ValueError(f"action :{action}")
+
+    return action
 
 # Step 36 - run_mpc_episode (not yet solved)
 # TODO: implement
