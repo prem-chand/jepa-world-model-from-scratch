@@ -436,8 +436,16 @@ def sample_action_sequences(n_sequences, horizon, n_actions):
     # TODO: Sample random discrete action sequences for random-shooting MPC...
     return torch.randint(0, n_actions, (n_sequences, horizon))
 
-# Step 33 - score_action_sequences (not yet solved)
-# TODO: implement
+# Step 33 - score_action_sequences
+def score_action_sequences(start_embedding, action_sequences, goal_embedding, predictor_params):
+    # TODO: Score each action sequence by cumulative latent distance to the goal...
+    N = action_sequences.shape[0]
+    start = start_embedding.unsqueeze(0).expand(N,-1)
+
+    latents = rollout_latent_dynamics(start, action_sequences, predictor_params)
+    costs = latent_cost(latents[1:], goal_embedding).sum(dim=0)
+
+    return costs
 
 # Step 34 - select_best_plan (not yet solved)
 # TODO: implement
