@@ -418,8 +418,13 @@ def probe_state_recovery(dataset: dict, encoder_params: dict, probe_params: dict
 
     return d
 
-# Step 30 - encode_goal (not yet solved)
-# TODO: implement
+# Step 30 - encode_goal
+def encode_goal(goal_state: torch.Tensor, encoder_params: dict, room_size: int = 8) -> torch.Tensor:
+    # TODO: Convert a desired agent position into a latent goal embedding.
+    obs = render_observation(goal_state, room_size)
+    enc = encoder_forward(obs.unsqueeze(0), encoder_params).squeeze(0)
+
+    return enc
 
 # Step 31 - latent_cost (not yet solved)
 # TODO: implement
