@@ -509,8 +509,29 @@ def run_mpc_episode(encoder_params, predictor_params, goal_pos, room_size, agent
     
     return result
 
-# Step 37 - evaluate_planner (not yet solved)
-# TODO: implement
+# Step 37 - evaluate_planner
+def evaluate_planner(encoder_params, predictor_params, room_size, agent_size, n_episodes, max_steps, n_sequences, horizon, n_actions):
+    # TODO: Evaluate the random-shooting MPC planner over multiple random start-goal episodes
+    
+    success_count = 0
+    step_count = 0
+    total_dist = 0.0
+
+    for n in range(n_episodes):
+        goal_pos = torch.randint(0, room_size, (2,)).float()
+
+        res = run_mpc_episode(encoder_params, predictor_params, goal_pos, room_size, agent_size, max_steps, n_sequences, horizon, n_actions)
+
+        if res['success']:
+            success_count+=1 
+        step_count+=res['steps']
+        total_dist+=res['final_distance']
+
+    return {
+        'mean_final_distance':(total_dist/n_episodes),
+        'mean_steps':step_count/n_episodes,
+        'success_rate':success_count/n_episodes
+    }
 
 # Step 38 - jepa_world_model_experiment (not yet solved)
 # TODO: implement
