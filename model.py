@@ -466,8 +466,48 @@ def mpc_step(start_embedding, goal_embedding, predictor_params, n_sequences, hor
 
     return action
 
-# Step 36 - run_mpc_episode (not yet solved)
-# TODO: implement
+# Step 36 - run_mpc_episode
+def run_mpc_episode(encoder_params, predictor_params, goal_pos, room_size, agent_size, max_steps, n_sequences, horizon, n_actions):
+    # TODO: Run a closed-loop random-shooting MPC episode toward a goal position.
+    
+
+    goal = torch.tensor(goal_pos, dtype=torch.float32)
+    
+
+    state, obs = env_reset(room_size)
+    
+
+    def reached(state):
+        return int(state[0])==int(goal[0]) and int(state[1])==int(goal[1])
+
+    steps = 0
+    with torch.no_grad():
+        goal_embedding = encode_goal(goal, encoder_params, room_size)
+        success = reached(state)
+        result = {
+            'success':success,
+            'final_distance':0.0,
+            'steps':steps,
+            'trajectory':[(state[0].item(),state[1].item())]
+        }
+        while not success and steps < max_steps:
+            
+            start_embedding = encode_batch(obs.unsqueeze(0), encoder_params).squeeze(0)
+
+            action = mpc_step(start_embedding, goal_embedding, predictor_params, n_sequences, horizon, n_actions)
+
+            state, obs = env_step(state, action, room_size)
+            result['trajectory'].append((state[0].item(),state[1].item()))
+
+            success = reached(state)
+            steps+=1
+            
+        result['success'] = success
+        result['final_distance'] = torch.sqrt((state[0]-goal[0])**2 + (state[1]-goal[1])**2).item()
+        result['steps'] = steps
+        
+    
+    return result
 
 # Step 37 - evaluate_planner (not yet solved)
 # TODO: implement
